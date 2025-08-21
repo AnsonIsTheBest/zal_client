@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Pokemon Showdown Background Replacer",
+  "version": "1.0",
+  "description": "替换 battle 页面背景为插件内的本地图片",
+  "permissions": ["scripting", "activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["*://play.pokemonshowdown.com/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["images/*"],
+      "matches": ["*://play.pokemonshowdown.com/*"]
+    }
+  ]
+}

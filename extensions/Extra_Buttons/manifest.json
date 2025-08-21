@@ -1,0 +1,18 @@
+{
+   "content_scripts": [ {
+      "js": [ "scripts/content.js" ],
+      "matches": [ "*://play.pokemonshowdown.com/*", "*://play.radicalred.net/*", "*://petmodsdh.com/*", "*://*.psim.us/*" ]
+   } ],
+   "description": "Adds buttons to pokemon-showdown to show your cloud uploaded teams and some sample teams",
+   "icons": {
+      "16": "icons/PSicon16.png",
+      "256": "icons/PSicon256.png",
+      "32": "icons/PSicon32.png",
+      "48": "icons/PSicon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAygD/egTcFRvsWig8mvMr4XxXeoD4881dMnxfC+a3QHvU285ZfsUUQnD7vGezE0B5G5aS35vWE3Uq+UxM7MakF7sWjvelRKWSbQ2w4f4IU28HCYUxThNL9ImYQWHR8MT1pcHsO0RZejoDNf9eAH9TgpQuaW33iRsF83ZzoYpJh+dlBUDS0i/5dq5Ggv6pJTt87zGI2d9i63oMwXFZ8AnNuaVe2Pb9cCemZZA4GAA87MiQdy6OuUL5CfhWRuVv/QM4n8yXI2o4tVwsI7suEu9L5LL+C0fKsx4XC0ButNCjk0PxPLPfqauJYPx2a/l5tcDWQ+E4Ovf/mptKs440BLW5+QIDAQAB",
+   "manifest_version": 3,
+   "name": "Showdown Extra Buttons",
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.2"
+}

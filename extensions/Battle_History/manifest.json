@@ -1,0 +1,28 @@
+{
+   "background": {
+      "service_worker": "background.js"
+   },
+   "content_scripts": [ {
+      "css": [ "styles.css" ],
+      "js": [ "content.js" ],
+      "matches": [ "https://play.pokemonshowdown.com/*" ],
+      "run_at": "document_end"
+   } ],
+   "description": "Effortlessly save and review your Pokémon Showdown battles in a Battle History.",
+   "icons": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4bhXGqVNdKGMlrzGlDoc3udPZIoJ2v0M9NElv11OEgkpDHAJ0Lx4XuLjtqOM2sUWvN0flYMacEoxBS+7rsBvrQBrczJzur8qKJY1dkiFeHIhKV0CzbDYtpungK7Dzxx3HLgAshNTsnEQ1L1NhUBA3nHDnEzSla/grl/tu7ZfRgqFXxZC/X4+tAlU+hPtEs/g+wkprbDvs1z6sjHAJXrwQBXMkU93enbdscdpAvZHawIpyQRGWQHG7CtZOAds8e0nrGg3/kXQrFXLG3TopHY2D3IEOScm0ohSJzJCxJiN7ygcFvSacGWzuoVMzhhBB7OXdr+esG49cJ0sLQSTfckmPQIDAQAB",
+   "manifest_version": 3,
+   "name": "Pokémon Showdown Battle History",
+   "permissions": [ "storage" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.2.6",
+   "web_accessible_resources": [ {
+      "matches": [ "https://play.pokemonshowdown.com/*" ],
+      "resources": [ "stats.html", "pkmn-img.js", "icons/*.png", "page-script.js", "minimal-replay.js" ]
+   } ]
+}

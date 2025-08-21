@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "PS-Button",
+			"path": "../PS-Button"
+		},
+		{
+			"name": "icons",
+			"path": "../../icons"
+		}
+	],
+	"settings": {}
+}

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Showdown Backupper",
+  "version": "0.0.2",
+  "description": "This extension creates an easy backup for your Pokémon Showdown teams.",
+  "author": "FullLifeGames",
+  "content_scripts": [
+    {
+      "matches": [
+        "http://play.pokemonshowdown.com/",
+        "https://play.pokemonshowdown.com/",
+        "http://play.pokemonshowdown.com/*",
+        "https://play.pokemonshowdown.com/*",
+        "http://*.psim.us/",
+        "https://*.psim.us/",
+        "http://*.psim.us/*",
+        "https://*.psim.us/*"
+      ],
+      "js": [
+        "content.js",
+	"jquery-3.7.1.min.js"
+      ],
+      "run_at": "document_end"
+    }
+  ]
+}

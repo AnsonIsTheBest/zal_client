@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Battle History</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="chart.js"></script>
+    <script src="pkmn-img.js"></script>
+    <style>
+        body { 
+            font-family: Verdana, sans-serif; /* Changed from Arial to Verdana */
+            margin: 0; 
+            padding: 0; 
+            display: flex;
+            min-height: 100vh; /* Ensure body takes full viewport height */
+        }
+        #sidebar {
+            width: 250px; /* Increased from 200px */
+            min-height: 100vh; /* Changed from height to min-height */
+            background-color: #f8f8f8;  /* Slightly lighter background */
+            padding: 20px;
+            box-sizing: border-box;
+            position: sticky; /* Makes sidebar stick to the top */
+            top: 0;
+            align-self: flex-start;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);  /* Subtle shadow */
+            border-right: 1px solid #eee;
+        }
+        #content {
+            flex-grow: 1;
+            padding: 20px;
+            min-height: 100vh; /* Ensure content area takes full height */
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: left; 
+        }
+        th { 
+            background-color: #f2f2f2; 
+        }
+        .format-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: #fff;  /* White background */
+            border: 1px solid #eee;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;  /* Rounded corners */
+            transition: all 0.2s ease;  /* Smooth transition */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+        .format-button:hover {
+            background-color: #f5f5f5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        .format-button.active {
+            background-color: #f0f0f0;
+            border-color: #ddd;
+            font-weight: bold;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        #chartContainer {
+            width: 80%;
+            height: 300px;
+            margin: 20px auto;
+            position: relative;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .positive-diff {
+            background-color: #e6ffe6; /* Light green */
+        }
+        .negative-diff {
+            background-color: #ffe6e6; /* Light red */
+        }
+        .expandable-row {
+            cursor: pointer;
+        }
+        /* Default hover color for rows with no difference */
+        .expandable-row:hover {
+            background-color: #f0f0f0;
+        }
+        /* Darker green hover for positive difference */
+        .expandable-row.positive-diff:hover {
+            background-color: #ccffcc;
+        }
+        /* Darker red hover for negative difference */
+        .expandable-row.negative-diff:hover {
+            background-color: #ffcccc;
+        }
+        .expanded-content {
+            display: none;
+            background-color: #f9f9f9;
+        }
+        .expanded-content td {
+            padding: 10px 20px;
+        }
+        .opponent-team {
+            margin-top: 5px;
+            font-style: italic;
+        }
+        .opponent-team-icons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+        .opponent-team-icons span {
+            display: inline-block;
+            width: 30px;
+            height: 20px;
+            image-rendering: pixelated;
+            background-image: url('https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png');
+            background-repeat: no-repeat;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;  /* Add this to vertically center items */
+            margin-top: 20px;
+            margin-bottom: 20px;
+            gap: 10px;  /* Add consistent spacing between elements */
+        }
+        
+        .pagination button {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 8px;
+            min-width: 100px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background-color: #f5f5f5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        #page-info {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+        
+        #battle-history-heading {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        #format-list h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            padding-left: 5px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .no-battles-overlay {
+            display: none;  /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);  /* Semi-transparent white */
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .no-battles-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .no-battles-message h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .no-battles-message p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .username-filter {
+            margin-bottom: 15px;
+            padding: 0 5px;  /* Reduced padding */
+        }
+
+        .username-filter label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 12px;  /* Smaller font size */
+            font-weight: normal;
+        }
+
+        .username-filter select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            background-color: #fff;
+            color: #333;
+            appearance: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .username-filter select:hover {
+            border-color: #bbb;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .username-filter select:focus {
+            outline: none;
+            border-color: #999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-controls {
+            position: relative;
+            float: right;
+            margin-bottom: 10px;
+            margin-right: 10%;
+            z-index: 11;  /* Increased z-index to be above the notice */
+        }
+
+        .chart-type-select {
+            padding: 6px 24px 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            background-color: #fff;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .chart-type-select:hover {
+            border-color: #bbb;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-type-select:focus {
+            outline: none;
+            border-color: #999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .not-enough-battles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;  /* Allow clicks to pass through the overlay */
+        }
+
+        .notice-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            pointer-events: auto;  /* Re-enable pointer events for the message box */
+        }
+
+        .notice-content h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .notice-content p {
+            margin: 0;
+            color: #666;
+        }
+
+        #chartContainer {
+            position: relative;  /* Ensure this is set for absolute positioning of notice */
+        }
+
+        .battle-comparison {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 12px;
+            margin: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .battle-side {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            max-width: 40%;
+            transition: all 0.2s ease;
+        }
+
+        .battle-side:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .battle-vs {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px;
+            min-width: 120px;
+        }
+
+        .format-info {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .vs-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .battle-side h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .opponent-team-icons {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .battle-log-section {
+            margin-top: 20px;
+            padding: 0 20px;
+        }
+
+        .battle-log-button {
+            padding: 8px 16px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .battle-log-button:hover {
+            background-color: #f5f5f5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .battle-log-content {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.4;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .disclaimer {
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            padding: 20px;
+            width: 100%;
+            background: white;
+            border-top: 1px solid #eee;
+            box-sizing: border-box;
+            margin-top: 40px;  /* Add space between content and disclaimer */
+        }
+
+        .settings-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .settings-icon:hover {
+            transform: rotate(45deg);
+            background-color: #f5f5f5;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .settings-menu {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 12px;
+            min-width: 200px;
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+        }
+
+        .settings-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .settings-menu h3 {
+            margin: 0 0 12px 0;
+            color: #333;
+            font-size: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .settings-menu p {
+            margin: 8px 0;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .settings-menu-item {
+            padding: 8px 12px;
+            margin: 4px -12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            color: #666;
+            text-decoration: none;
+            display: block;
+        }
+
+        .settings-menu-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .battle-statistics {
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .battle-statistics h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr 2fr; /* Updated to include a third column */
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-card {
+            background: #f8f8f8;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;  /* Add transition for smooth hover effect */
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Remove min-height from general stats */
+        .stats-card.pokemon-stats, .stats-card.lead-stats {
+            min-height: 300px;
+        }
+
+        .general-stats {
+            align-self: start; /* Align to top */
+        }
+
+        .general-stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+            transition: all 0.2s ease;  /* Add transition for smooth hover effect */
+        }
+
+        .general-stats-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            background-color: #f9f9f9;
+        }
+
+        .general-stats-item .label {
+            color: #666;
+            margin-right: 20px; /* Add some space between label and value */
+        }
+
+        .general-stats-item .value {
+            font-weight: bold;
+            color: #444;
+            text-align: right; /* Ensure values are right-aligned */
+        }
+
+        .pokemon-stats .stats-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .pokemon-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;  /* Add transition for smooth hover effect */
+        }
+
+        .pokemon-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            background-color: #f9f9f9;
+        }
+
+        .pokemon-item .pokemon-icon {
+            width: 30px;
+            height: 20px;
+            image-rendering: pixelated;
+        }
+
+        .pokemon-item .pokemon-stats {
+            font-size: 11px;
+            color: #888;
+            font-style: italic;
+            margin-left: -4px;
+        }
+
+        .win-rate {
+            margin-left: auto;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .tooltip-icon {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            background: #ddd;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 14px;
+            font-size: 10px;
+            color: #666;
+            margin-left: 6px;
+            cursor: help;
+            position: relative;
+        }
+
+        .tooltip-icon:hover::after {
+            content: "Displays the WR of Pokémon with at least five games";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 100%;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+
+        /* Add a small arrow to the tooltip */
+        .tooltip-icon:hover::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 100%;
+            border: 5px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.8);
+            margin-bottom: -5px;
+        }
+
+        /* Update the h4 style to accommodate the icon */
+        .best-performers h4, .worst-performers h4 {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .show-all-rates {
+            display: block;
+            margin: 20px auto 0;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #666;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .show-all-rates:hover {
+            background: #f5f5f5;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .pokemon-stats {
+            position: relative; /* Add this to position the button */
+        }
+
+        /* Dark Mode Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+            margin-left: auto;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+        }
+
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px #4CAF50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .slider.round {
+            border-radius: 20px;
+        }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        #dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Apply the same flexbox layout to the auto-save toggle */
+        #auto-save-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode #sidebar {
+            background-color: #252525;
+            border-right: 1px solid #333;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .format-button {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .format-button:hover {
+            background-color: #444;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .format-button.active {
+            background-color: #3a3a3a;
+            border-color: #555;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode #content {
+            background-color: #1a1a1a;
+        }
+
+        body.dark-mode #chartContainer {
+            background: #252525;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode table {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode th {
+            background-color: #333;
+            border: 1px solid #444;
+        }
+
+        body.dark-mode td {
+            border: 1px solid #444;
+        }
+
+        /* Improve contrast for positive/negative colors in dark mode */
+        body.dark-mode .positive-diff {
+            background-color: rgba(0, 180, 0, 0.25); /* Brighter green with transparency */
+            color: #b8ffb8; /* Light green text */
+        }
+
+        body.dark-mode .negative-diff {
+            background-color: rgba(180, 0, 0, 0.25); /* Brighter red with transparency */
+            color: #ffb8b8; /* Light red text */
+        }
+
+        body.dark-mode .expandable-row.positive-diff:hover {
+            background-color: rgba(0, 180, 0, 0.35); /* Slightly brighter green on hover */
+        }
+
+        body.dark-mode .expandable-row.negative-diff:hover {
+            background-color: rgba(180, 0, 0, 0.35); /* Slightly brighter red on hover */
+        }
+
+        body.dark-mode .expanded-content {
+            background-color: #252525;
+        }
+
+        body.dark-mode .pagination button {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .pagination button:hover:not(:disabled) {
+            background-color: #444;
+        }
+
+        body.dark-mode #page-info {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .username-filter select {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .username-filter select:hover {
+            border-color: #555;
+        }
+
+        body.dark-mode .chart-type-select {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .battle-comparison {
+            background-color: #252525;
+        }
+
+        body.dark-mode .battle-side {
+            background: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .battle-log-button {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .battle-log-button:hover {
+            background-color: #444;
+        }
+
+        body.dark-mode .battle-log-content {
+            background-color: #252525;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .settings-icon {
+            background-color: #333;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .settings-menu {
+            background: #333;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .settings-menu h3 {
+            color: #e0e0e0;
+            border-bottom: 1px solid #444;
+        }
+
+        body.dark-mode .settings-menu-item {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .settings-menu-item:hover {
+            background-color: #444;
+        }
+
+        body.dark-mode .battle-statistics {
+            background: #252525;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .stats-card {
+            background: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .general-stats-item {
+            background: #3a3a3a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .general-stats-item .label {
+            color: #bbb;
+        }
+
+        body.dark-mode .general-stats-item .value {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .pokemon-item {
+            background: #3a3a3a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .pokemon-item:hover {
+            background-color: #444;
+        }
+
+        body.dark-mode .pokemon-item .pokemon-stats {
+            color: #bbb;
+        }
+
+        body.dark-mode .win-rate {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .show-all-rates {
+            background: #333;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .show-all-rates:hover {
+            background: #444;
+        }
+
+        body.dark-mode .disclaimer {
+            background: #252525;
+            border-top: 1px solid #333;
+            color: #999;
+        }
+
+        body.dark-mode .no-battles-overlay {
+            background: rgba(26, 26, 26, 0.7);
+        }
+
+        body.dark-mode .no-battles-message {
+            background: #252525;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .no-battles-message h2 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .no-battles-message p {
+            color: #bbb;
+        }
+
+        body.dark-mode .not-enough-battles {
+            background: rgba(26, 26, 26, 0.9);
+        }
+
+        body.dark-mode .notice-content {
+            background: #252525;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .notice-content h3 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .notice-content p {
+            color: #bbb;
+        }
+
+        body.dark-mode #format-list h3 {
+            color: #bbb;
+            border-bottom: 1px solid #444;
+        }
+
+        /* Handle neutral rows (neither win nor loss) in dark mode */
+        body.dark-mode tr:not(.positive-diff):not(.negative-diff):hover {
+            background-color: #2a2a2a; /* Subtle dark gray for neutral row hover */
+        }
+
+        body.dark-mode .expandable-row:not(.positive-diff):not(.negative-diff):hover {
+            background-color: #333; /* Slightly darker for expandable neutral rows */
+        }
+
+        body.dark-mode td {
+            border: 1px solid #444;
+            color: #e0e0e0; /* Ensure text is visible in all cells */
+        }
+
+        body.dark-mode .battle-vs {
+            color: #e0e0e0; /* Light text color for dark mode */
+        }
+
+        body.dark-mode .vs-text {
+            color: #e0e0e0; /* Light text color for dark mode */
+        }
+
+        body.dark-mode .format-info {
+            color: #bbb; /* Light gray for secondary text */
+        }
+
+        body.dark-mode .timestamp {
+            color: #bbb; /* Light gray for secondary text */
+        }
+
+        body.dark-mode .battle-side h3 {
+            color: #e0e0e0; /* Light text color for headings */
+        }
+
+        /* Add these styles for the lead stats */
+        .pokemon-icons {
+            display: flex;
+            margin-right: 10px;
+        }
+        
+        .pokemon-icon {
+            display: inline-block;
+            width: 30px;
+            height: 20px;
+            image-rendering: pixelated;
+            background-image: url('https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png');
+            background-repeat: no-repeat;
+            margin-right: 2px;
+        }
+        
+        .pokemon-item {
+            display: flex;
+            align-items: center;
+            padding: 4px 0;
+        }
+        
+        /* Adjust spacing for the lead stats card */
+        .lead-stats .pokemon-name {
+            flex: 1;
+            margin-right: 5px;
+        }
+        
+        /* Make sure the icons are visible in dark mode */
+        body.dark-mode .pokemon-icon {
+            filter: brightness(1.1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        body.dark-mode .loading-overlay {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        body.dark-mode .loading-spinner {
+            border-color: #333;
+            border-top-color: #3498db;
+        }
+
+        .feature-notification {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 2000; /* Higher than other elements */
+            backdrop-filter: blur(3px);
+        }
+
+        .notification-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .notification-content h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .notification-content p {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .notification-content button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        .notification-content button:hover {
+            background-color: #45a049;
+        }
+
+        /* Dark mode styles for the notification */
+        body.dark-mode .notification-content {
+            background: #252525;
+        }
+
+        body.dark-mode .notification-content h2 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .notification-content p {
+            color: #bbb;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+    <div class="feature-notification">
+        <div class="notification-content">
+            <!-- The content will be dynamically generated by JavaScript -->
+        </div>
+    </div>
+    <svg class="settings-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" />
+        <path d="M19.4 15C19.2669 15.3016 19.2272 15.6362 19.286 15.9606C19.3448 16.285 19.4995 16.5843 19.73 16.82L19.79 16.88C19.976 17.0657 20.1235 17.2863 20.2241 17.5291C20.3248 17.7719 20.3766 18.0322 20.3766 18.295C20.3766 18.5578 20.3248 18.8181 20.2241 19.0609C20.1235 19.3037 19.976 19.5243 19.79 19.71C19.6043 19.896 19.3837 20.0435 19.1409 20.1441C18.8981 20.2448 18.6378 20.2966 18.375 20.2966C18.1122 20.2966 17.8519 20.2448 17.6091 20.1441C17.3663 20.0435 17.1457 19.896 16.96 19.71L16.9 19.65C16.6643 19.4195 16.365 19.2648 16.0406 19.206C15.7162 19.1472 15.3816 19.1869 15.08 19.32C14.7842 19.4468 14.532 19.6572 14.3543 19.9255C14.1766 20.1938 14.0813 20.5082 14.08 20.83V21C14.08 21.5304 13.8693 22.0391 13.4942 22.4142C13.1191 22.7893 12.6104 23 12.08 23C11.5496 23 11.0409 22.7893 10.6658 22.4142C10.2907 22.0391 10.08 21.5304 10.08 21V20.91C10.0723 20.579 9.96512 20.258 9.77251 19.9887C9.5799 19.7194 9.31074 19.5143 9 19.4C8.69838 19.2669 8.36381 19.2272 8.03941 19.286C7.71502 19.3448 7.41568 19.4995 7.18 19.73L7.12 19.79C6.93425 19.976 6.71368 20.1235 6.47088 20.2241C6.22808 20.3248 5.96783 20.3766 5.705 20.3766C5.44217 20.3766 5.18192 20.3248 4.93912 20.2241C4.69632 20.1235 4.47575 19.976 4.29 19.79C4.10405 19.6043 3.95653 19.3837 3.85588 19.1409C3.75523 18.8981 3.70343 18.6378 3.70343 18.375C3.70343 18.1122 3.75523 17.8519 3.85588 17.6091C3.95653 17.3663 4.10405 17.1457 4.29 16.96L4.35 16.9C4.58054 16.6643 4.73519 16.365 4.794 16.0406C4.85282 15.7162 4.81312 15.3816 4.68 15.08C4.55324 14.7842 4.34276 14.532 4.07447 14.3543C3.80618 14.1766 3.49179 14.0813 3.17 14.08H3C2.46957 14.08 1.96086 13.8693 1.58579 13.4942C1.21071 13.1191 1 12.6104 1 12.08C1 11.5496 1.21071 11.0409 1.58579 10.6658C1.96086 10.2907 2.46957 10.08 3 10.08H3.09C3.42099 10.0723 3.742 9.96512 4.0113 9.77251C4.28059 9.5799 4.48572 9.31074 4.6 9C4.73312 8.69838 4.77282 8.36381 4.714 8.03941C4.65519 7.71502 4.50054 7.41568 4.27 7.18L4.21 7.12C4.02405 6.93425 3.87653 6.71368 3.77588 6.47088C3.67523 6.22808 3.62343 5.96783 3.62343 5.705C3.62343 5.44217 3.67523 5.18192 3.77588 4.93912C3.87653 4.69632 4.02405 4.47575 4.21 4.29C4.39575 4.10405 4.61632 3.95653 4.85912 3.85588C5.10192 3.75523 5.36217 3.70343 5.625 3.70343C5.88783 3.70343 6.14808 3.75523 6.39088 3.85588C6.63368 3.95653 6.85425 4.10405 7.04 4.29L7.1 4.35C7.33568 4.58054 7.63502 4.73519 7.95941 4.794C8.28381 4.85282 8.61838 4.81312 8.92 4.68H9C9.29577 4.55324 9.54802 4.34276 9.72569 4.07447C9.90337 3.80618 9.99872 3.49179 10 3.17V3C10 2.46957 10.2107 1.96086 10.5858 1.58579C10.9609 1.21071 11.4696 1 12 1C12.5304 1 13.0391 1.21071 13.4142 1.58579C13.7893 1.96086 14 2.46957 14 3V3.09C14.0013 3.41179 14.0966 3.72618 14.2743 3.99447C14.452 4.26276 14.7042 4.47324 15 4.6C15.3016 4.73312 15.6362 4.77282 15.9606 4.714C16.285 4.65519 16.5843 4.50054 16.82 4.27L16.88 4.21C17.0657 4.02405 17.2863 3.87653 17.5291 3.77588C17.7719 3.67523 18.0322 3.62343 18.295 3.62343C18.5578 3.62343 18.8181 3.67523 19.0609 3.77588C19.3037 3.87653 19.5243 4.02405 19.71 4.21C19.896 4.39575 20.0435 4.61632 20.1441 4.85912C20.2448 5.10192 20.2966 5.36217 20.2966 5.625C20.2966 5.88783 20.2448 6.14808 20.1441 6.39088C20.0435 6.63368 19.896 6.85425 19.71 7.04L19.65 7.1C19.4195 7.33568 19.2648 7.63502 19.206 7.95941C19.1472 8.28381 19.1869 8.61838 19.32 8.92V9C19.4468 9.29577 19.6572 9.54802 19.9255 9.72569C20.1938 9.90337 20.5082 9.99872 20.83 10H21C21.5304 10 22.0391 10.2107 22.4142 10.5858C22.7893 10.9609 23 11.4696 23 12C23 12.5304 22.7893 13.0391 22.4142 13.4142C22.0391 13.7893 21.5304 14 21 14H20.91C20.5882 14.0013 20.2738 14.0966 20.0055 14.2743C19.7372 14.452 19.5268 14.7042 19.4 15Z" />
+    </svg>
+    
+    <div class="settings-menu">
+        <div class="settings-menu-item" id="dark-mode-toggle">
+            <span>Dark Mode</span>
+            <label class="switch">
+                <input type="checkbox" id="dark-mode-checkbox">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="settings-menu-item" id="auto-save-toggle">
+            <span>Always Save Replays</span>
+            <label class="switch">
+                <input type="checkbox" id="auto-save-checkbox">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="settings-menu-item" id="auto-battle-save-toggle" style="display: none;">
+            <span>Instant Battle Save</span>
+            <label class="switch">
+                <input type="checkbox" id="auto-battle-save-checkbox">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="settings-menu-item" id="export-battles">
+            Export Battles
+        </div>
+        <div class="settings-menu-item" id="import-battles">
+            Import Battles
+        </div>
+        <a href="https://ps-battle-history.canny.io/" target="_blank" class="settings-menu-item">
+            Report a Bug
+        </a>
+        <a href="https://ps-battle-history.canny.io/" target="_blank" class="settings-menu-item">
+            Request a Feature
+        </a>
+        <a href="https://chromewebstore.google.com/detail/pok%C3%A9mon-showdown-battle-h/jaopbejgoiaokcpnpjbmoegpomgocaph" target="_blank" class="settings-menu-item">
+            About
+        </a>
+        <a href="https://buymeacoffee.com/j0st" target="_blank" class="settings-menu-item">
+            Support Me
+        </a>
+    </div>
+    <div id="sidebar">
+        <h2>Formats</h2>
+        <div id="format-list"></div>
+    </div>
+    <div id="content">
+        <h1 id="battle-history-heading">Battle History</h1>
+        <div id="chartContainer">
+            <canvas id="ratingChart"></canvas>
+        </div>
+        <table id="battle-stats">
+            <thead>
+                <tr>
+                    <th>Opponent's Name</th>
+                    <th>Opponent's Team</th>
+                    <th>Opponent's Rating</th>
+                    <th>Your Rating</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div class="pagination">
+            <button id="prev-page">Previous</button>
+            <span id="page-info"></span>
+            <button id="next-page">Next</button>
+        </div>
+        <div class="battle-statistics">
+            <h2>Battle Statistics</h2>
+            <div class="stats-grid">
+                <div class="stats-card pokemon-stats">
+                    <div class="stats-content">
+                        <div class="best-performers">
+                            <h4>
+                                Best Performing Against You
+                                <span class="tooltip-icon">?</span>
+                            </h4>
+                            <div id="best-pokemon-list"></div>
+                        </div>
+                        <div class="worst-performers">
+                            <h4>
+                                Worst Performing Against You
+                            </h4>
+                            <div id="worst-pokemon-list"></div>
+                        </div>
+                    </div>
+                    <button class="show-all-rates">Show All Winrates</button>
+                </div>
+                <div class="stats-card lead-stats">
+                    <div class="stats-content">
+                        <div class="best-performers">
+                            <h4>
+                                Your Best Lead Choices
+                                <span class="tooltip-icon">?</span>
+                            </h4>
+                            <div id="best-leads-list"></div>
+                        </div>
+                        <div class="worst-performers">
+                            <h4>
+                                Your Worst Lead Choices
+                            </h4>
+                            <div id="worst-leads-list"></div>
+                        </div>
+                    </div>
+                    <button class="show-all-rates">Show All Your Lead Winrates</button>
+                </div>
+                <div class="stats-card general-stats">
+                    <h3>General Statistics</h3>
+                    <div id="general-stats-content"></div>
+                </div>
+            </div>
+        </div>
+        <div class="disclaimer">
+            This extension is not affiliated with Nintendo and does not own or claim any rights to any Nintendo trademark or the Pokemon trademark, and all references to such are used for commentary and informational purposes only.
+        </div>
+    </div>
+    <div class="no-battles-overlay">
+        <div class="no-battles-message">
+            <h2>No Battles Saved Yet</h2>
+            <p>You haven't saved any battles yet. After finishing a battle, click the "Save & Close Battle" button to start tracking your battle history!</p>
+        </div>
+    </div>
+    <script src="stats.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+.ps-save-battle-button {
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 5px;
+    -webkit-box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset 0 -1px 2px #fff;
+    -moz-box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset 0 -1px 2px #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset 0 -1px 2px #fff;
+    font-family: Verdana, Helvetica, Arial, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 0px;             /* Reduced gap from 10px to 4px */
+    width: 180px;
+    color: #222;
+    text-shadow: 0 1px 0 #fff;
+    border: 1px solid #aaa;
+    background: #e3e3e3;
+    background: linear-gradient(to bottom, #f6f6f6, #d3d3d3);
+    font-size: 9pt;
+    font-weight: bold;
+    padding: 8px 12px;
+    touch-action: manipulation;
+    margin: 2px 0;
+}
+
+.ps-save-battle-button .button-icon {
+    width: 24px;          /* Keep icon size at 24px for better fit */
+    height: 24px;
+    vertical-align: middle;
+    image-rendering: -webkit-optimize-contrast;  /* Improve icon rendering */
+    image-rendering: crisp-edges;
+}
+
+.ps-save-battle-button:hover {
+    background: #d3d3d3;
+    background: linear-gradient(to bottom, #e6e6e6, #c3c3c3);
+}
+
+.ps-save-battle-button:active {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset 0 1px 2px rgba(0,0,0,.2);
+    background: linear-gradient(to bottom, #d3d3d3, #e6e6e6);
+}
+
+.ps-stats-button {
+    display: block;
+    /* margin-top: 8px; */
+    width: 200px;
+    height: 28.67px;
+    padding: 5px 7px 3px;  /* Match the Friends button padding */
+    border-radius: 5px;
+    background: linear-gradient(to bottom, #6db46d, #377f3b);
+    border: 1px solid #5a5a5a;
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+    font-family: 'Verdana';
+    text-align: center;
+    cursor: pointer;
+    margin-left: 35px; /* Ensure it's aligned with other buttons */
+    text-shadow: 0 -1px 0 #333;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+
+.ps-stats-button:hover {
+    background: linear-gradient(to bottom, #7dc47d, #428c46);
+}
+
+.ps-stats-button:active {
+    background: linear-gradient(to bottom, #377f3b, #6db46d);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.3);
+}
+
+.timeframe-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.timeframe-select {
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    background-color: white;
+    font-size: 14px;
+    min-width: 120px;
+}
+
+body.dark-mode .timeframe-select {
+    background-color: #333;
+    color: #e0e0e0;
+    border-color: #555;
+}
+
+body.dark-mode .timeframe-selector {
+    color: #e0e0e0;
+}
+
+.no-battles-timeframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    z-index: 5;
+}
+
+.no-battles-timeframe .notice-content {
+    text-align: center;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    max-width: 80%;
+}
+
+.no-battles-timeframe h3 {
+    margin-top: 0;
+    color: #333;
+}
+
+.no-battles-timeframe p {
+    margin-bottom: 0;
+    color: #666;
+}
+
+body.dark-mode .no-battles-timeframe {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+body.dark-mode .no-battles-timeframe .notice-content {
+    background-color: #333;
+}
+
+body.dark-mode .no-battles-timeframe h3 {
+    color: #e0e0e0;
+}
+
+body.dark-mode .no-battles-timeframe p {
+    color: #aaa;
+}
+
+/* Add this style for the Battle Statistics heading */
+body.dark-mode .battle-statistics h2 {
+    color: #e0e0e0;  /* Light text color for dark mode */
+}
+
+.battle-log-content {
+    font-family: Verdana, sans-serif;
+    font-size: 10pt;
+    line-height: 1.3;
+    padding: 15px;
+    background-color: #f8f8f8;
+    border-radius: 8px;
+    color: #222222;
+}
+
+.battle-log-content div {
+    margin: 0.3em 0;
+}
+
+/* New styles for the buttons container */
+.battle-buttons-container {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.battle-detail-button {
+    padding: 8px 16px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.battle-detail-button:hover {
+    background-color: #f5f5f5;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.battle-detail-button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke-width: 2;
+}
+
+.battle-detail-button.delete-button svg {
+    fill: #d9534f;
+    stroke: none;
+}
+
+body.dark-mode .battle-detail-button svg {
+    stroke: #e0e0e0;
+}
+
+body.dark-mode .battle-detail-button.delete-button svg {
+    fill: #ff6b6b;
+    stroke: none;
+}
+
+.battle-detail-section {
+    margin-top: 10px;
+    padding: 0 20px;
+}
+
+.opponent-team-content {
+    font-family: monospace;
+    white-space: pre-wrap;
+    padding: 15px;
+    background-color: #f8f8f8;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #222222;
+}
+
+/* Dark mode styles */
+body.dark-mode .battle-detail-button {
+    background-color: #333;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+body.dark-mode .battle-detail-button:hover {
+    background-color: #444;
+}
+
+body.dark-mode .battle-log-content,
+body.dark-mode .opponent-team-content {
+    background-color: #333;
+    color: #e0e0e0;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+body.dark-mode .loading-overlay {
+    background: rgba(0, 0, 0, 0.9);
+}
+
+body.dark-mode .loading-spinner {
+    border-color: #333;
+    border-top-color: #3498db;
+}
+
+.delete-button {
+    background-color: #fff;
+    color: #d9534f;
+    border: 1px solid #d9534f;
+}
+
+.delete-button:hover {
+    background-color: #d9534f;
+    color: white;
+}
+
+body.dark-mode .delete-button {
+    background-color: #333;
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+}
+
+body.dark-mode .delete-button:hover {
+    background-color: #ff6b6b;
+    color: #333;
+}
+
+/* Apply the same flexbox layout to the auto-save toggle */
+#auto-save-toggle {
+    display: flex; /* This one too */
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Apply the same flexbox layout to the instant battle save toggle */
+#auto-battle-save-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background-color: #1a1a1a;
+}
+
+.opponent-team-container {
+    position: relative;
+}
+
+.copy-team-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+.copy-team-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.copy-team-button:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.copy-team-button.copied {
+    /* No background color change */
+}
+
+.copy-team-button.copied::after {
+    content: "Copied!";
+    position: absolute;
+    top: -25px;
+    right: 0;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Dark mode styles for copy button */
+body.dark-mode .copy-team-button {
+    background-color: rgba(51, 51, 51, 0.8);
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+body.dark-mode .copy-team-button:hover {
+    background-color: #444;
+}

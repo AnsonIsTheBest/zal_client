@@ -1,0 +1,27 @@
+{
+   "background": {
+      "persistent": false,
+      "scripts": [ "jquery-3.1.1.min.js", "bg.js" ]
+   },
+   "content_scripts": [ {
+      "js": [ "jquery-3.1.1.min.js", "content.js" ],
+      "matches": [ "http://*.pokemonshowdown.com/*", "https://*.pokemonshowdown.com/*", "http://*.psim.us/*", "https://*.psim.us/*" ]
+   } ],
+   "description": "This extension will get both the user's and their opponent's ratings.",
+   "icons": {
+      "128": "icon128.png",
+      "16": "icon16.png",
+      "48": "icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxjizGKvzVM6rDNPIx6LTDgs23xwk+ze9UDTdUiduemeuVjqzNmfMHsv2dCgaulau6edZpeusbYBOrBKLLBO//zWSQMC5HDyhjaseo4NFJG/DsMnQrOG3C6aAgwWYIO+Jf1/RFcvL9kK72rfIGGNkhG+9WTv7aQBPPW5OX6SVYQzrMgHe6/3F6GURSbRgMq9XI0TqkK78hyBd3QZ9PS50N0a8usAkrLJk49+Q7AnnIKGkpOOYFQ1NYdcvG3Tlt3OKb86fmXMtcDhp8SL38R5hQGTBOZTZ8WYCdznnxQp4nx2pShIORpHeKYYvpK2/5vK6uwERvA86S7X8gEuDbfhDPwIDAQAB",
+   "manifest_version": 2,
+   "name": "Pokemon Showdown Player Ratings",
+   "page_action": {
+      "default_icon": "icon16.png",
+      "default_popup": "popup.html",
+      "default_title": "Player Information"
+   },
+   "permissions": [ "http://*.pokemonshowdown.com/battle*", "https://*.pokemonshowdown.com/battle*", "http://*.psim.us/battle*", "https://*.psim.us/battle*", "tabs", "declarativeContent" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.1"
+}

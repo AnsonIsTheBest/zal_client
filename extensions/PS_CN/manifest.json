@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "PSChina Server Translation SV",
+  "version": "1.7.2",
+  "description": "PSChina Server Translation朱紫蓝之圆盘汉化脚本",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://china.psim.us/*",
+        "*://replay.pokemonshowdown.com/*",
+        "*://play.pokemonshowdown.com/*",
+        "*://dex.pokemonshowdown.com/*",
+        "*://smogtours.psim.us/*",
+        "*://psc.sciroccogti.top/*"
+      ],
+      "js": [
+        "jquery-3.7.1.min.js",
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ]
+}
